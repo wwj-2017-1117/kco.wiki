@@ -1,0 +1,240 @@
+Welcome to the kco wiki!
+
+sed 命令
+
+目的1: 把 /user/ 替换成user-2 
+echo -e "This is special /user/" | sed 's!/user/!user-2!'
+这里用单引号, 即可把所有特殊字符都看出普通字符处理.
+
+bash: !: event not found
+!在 bash 中有着特殊的含义；
+
+
+目的2: 分组捕获,交换顺序
+1. s///中正则表达式用于分组的小括号()需要转义
+2. 分组捕获,替换顺序需要转义\2\1
+3. 存在疑问, \w*替换成\w+ 就没有匹配成功,还不知道错在哪!
+4. 解决疑问3, sed中没有元字符+
+echo -e  "wang-jing" | sed 's/\(\w*\)-\(\w*\)/\2:\1/'
+
+目的3: 验证大括号也需要转义
+echo -e  "wang-jing" | sed 's/\w\{1,\}/Li/'
+
+
+目的4:只有包含"good" ,才将Unix 替换成 "Unix Operation"
+echo -e "The Unix System \n Unix is good" | sed "/good/s/Unix/Unix Operation/"
+
+
+目的5: 解决 unknown option to 's' 错误
+因为路径里面包含有"/"作为分隔符，这会和sed的替换操作的分隔符/引起混淆；所以只要不使用/做分隔符就可以解决这个问题。
+
+date "+%m/%y/%d" | sed 's!/!-!g'
+date "+%m/%y/%d" | sed 's?/?-?g'
+
+
+sed 命令中可以打印和删除, 要么是单行, 要是指定范围的多行.
+
+p 打印,显示行(print)
+显示第2行
+echo -e "a1 \nb1 \nc1 \nd1" | sed -n "2p"
+
+只显示第2-4行
+echo -e "a1 \nb1 \nc1 \nd1" | sed -n "2,4p"
+
+
+d 删除行(delete)
+只删除第1行
+echo -e "a1 \nb1 \nc1 \nd1" | sed  "1d"
+
+删除第1行到第3行
+echo -e "a1 \nb1 \nc1 \nd1" | sed  "1,3d"
+
+删除包括my的行
+echo -e "my is apple ,\nyou is origine ,\nhe is banana." | sed "/my/d"
+
+删除包括my的行到包含banana行之间的所有的行.
+echo -e "my is apple ,\nyou is origine ,\nhe is banana." | sed "/my/, /banana/d"
+
+删除包括my的行到第3行之间的所有的行.
+echo -e "my is apple ,\nyou is origine ,\nhe is banana." | sed "/my/ , 3d"
+
+删除包括apple的行到第2行之间的所有的行. (删除第2行绝对位置)
+echo "apple,orange,cherry,grape,peach" | sed 's/,/\n/g' | sed '/apple/,2d'
+
+Sed 命令详解 & 正则表达式
+echo -e "good!"  ,奇怪,输出没有感叹号了.
+ 
+把&#x8BF7变成\u8BF7 (s替换用单引号,这里不要用双引号)
+echo "&#x8BF7;&#x8F93;&#x5165;" | sed 's/&#x/\\u/g' |  sed 's/;//g'
+ 
+ 
+find区别:
+统计所有java文件中有多少行
+$ find -name "*.java" | xargs  wc -l  
+
+统计所有java文件的个数
+$ find -name "*.java" |  wc -l
+
+find区别:
+find ./ -name "*.xml"  , 在当前目录下和子目录下递归的查找
+find ./ -name  *.xml   , 只在当前目录下查找
+
+
+查看当前目录下 文件的个数
+# ls -l | grep  "^-" | wc -l
+ 
+查看当前目录下 文件夹的个数
+# ls -l | grep -v "^-" | wc -l
+
+说明: -l 参数显示出文件的属性，开头为'-'表示普通文件，'^-'表示匹配开头为'-'的字符串。
+
+
+find+xargs+sed 实现批量替换       
+find . -name "*.c" | xargs sed -i 's/waf/tamper/g'
+
+
+ 
+1.这点创意比较好！
+while(n !=0)
+{
+    num[n%10]++;	
+    n = n/10;
+}
+
+
+1.效率更高
+int min3(int a, int b,int c)
+{	
+	return a>b?(b>c?c:b):(a>c?c:a);	
+}
+
+2.容易理解
+int min3(int a, int b,int c)
+{	
+	return (a>b?b:a)>c?(c:(a>b?b:a));
+}
+
+1.字符串处理,先整体翻转，再局部翻转.
+ 
+  
+http://blog.csdn.net/denlee/article/details/4206923
+C语言实现矩阵相乘
+ 
+ 
+
+遍历链表，查找等于x 的节点
+1.潜藏bug，当p1指向NULL的时候，p1访问data会出现异常
+while( (p1->data!=x) && (p1!=NULL) )
+{
+    
+    p1=p1->pnext;
+    k++;
+}
+
+2. 也可这么写,但不好理解.
+while( (p1!=NULL) && (p1->data!=x) )
+{
+    
+    p1=p1->pnext;
+    k++;
+}
+
+3. 最好应该这么写
+while(p1!=NULL)
+{
+    if(p1->data==x)
+        break;
+    p1=p1->pnext;
+    k++;
+}
+
+
+两种形式
+1. A&&B||C
+2. A and B or C
+
+windows 环境变量
+windows 多个环境变量之间中分号(;)分割,
+Linux   多个环境变量之间中冒号(:)分割.
+
+PATH=%JAVA_HOME%\bin;%JAVA_HOME%\jre\bin;
+
+在cmd窗口中set设置的环境变量为临时变量，如：
+set wwj1="003728990"
+在cmd窗口中set设置的环境变量为永久变量，如:
+setx wwj2 "003728990"
+
+临时变量,追加变量:
+set wwj3=%wwj2%;"good"
+
+永久变量,追加变量:
+setx wwj4 %wwj1%;"good"
+
+查看变量:
+方法1: set 变量名
+方法2: echo %变量名%
+
+右击"我的电脑"---高级---环境变量---(用户变量,系统变量)
+
+
+
+Linux命令提示符由PS1环境变量控制。
+[root@oldboy ~]# set|grep PS1  #  查看PS1环境变量.
+
+1.显示主机名
+#cat /etc/hostname
+
+2.显示主机名to地址的映射关系(hostname-to-address mappings)
+#cat /etc/hosts
+
+3.配置显示
+vi /etc/profile
+source profile
+
+1.全量配置
+export PS1='[\u@\h $PWD]\$'
+2.省略配置
+export PS1='[\h $PWD]\$'
+3.随意配置
+export PS1='[\h:$PWD]\$'
+4.随意配置
+export PS1='[\h abc $PWD]\$'
+5.随意配置 成wj 
+export PS1='[wj]\$'
+
+PS1中的参数由下4部分构成：
+
+第1部分
+\u 显示当前用户账号
+
+第2部分
+\h 显示当前主机名
+
+第3部分
+\W 只显示当前路径最后一个目录
+\w 显示当前绝对路径（当前用户目录会以 ~ 代替）
+$PWD 显示当前全路径
+
+第4部分
+\$ 显示命令行 '$' 或者 '#' 符号
+
+Linux的 chattr 与 lsattr 命令
+chattr (change attribute) 改变属性
+lsattr (list attribute) 列出属性
+1.用chattr命令防止系统中文件被修改：
+# chattr +i /etc/ip.conf 
+# chattr -i /etc/ip.conf
+
+2.让某个文件只能往里面追加数据,但不能删除,适用于各种日志文件：
+# chattr +a /var/log/info.log
+
+3.查看文件的属性
+# lsattr /etc/ip.conf
+
+
+source和./的区别
+kill -l  查看各种意义
+kill -3 pid就是发送信号3(也就是SIGQUIT)给进程pid。
+kill -9 pid就是发送信号9(也就是SIGKILL)给进程pid。
+
+宏中有return、goto、continue、break等改变程序流程的语句时，容易出现内存泄露，信息号不释放等问题，并且使用者很难察觉。
